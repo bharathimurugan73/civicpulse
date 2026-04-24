@@ -1,0 +1,1446 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CivicPulse — Report Public Issues</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ink: #0d1117;
+    --paper: #f5f2eb;
+    --accent: #e63946;
+    --accent2: #2563eb;
+    --muted: #6b7280;
+    --border: #d1cfc5;
+    --card: #ffffff;
+    --success: #059669;
+    --warning: #d97706;
+    --smart: #0891b2;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background-color: var(--paper);
+    background-image:
+      radial-gradient(circle at 10% 20%, rgba(230,57,70,0.06) 0%, transparent 50%),
+      radial-gradient(circle at 90% 80%, rgba(37,99,235,0.06) 0%, transparent 50%);
+    min-height: 100vh;
+    color: var(--ink);
+  }
+
+  .site-header {
+    background: var(--ink);
+    padding: 0 40px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 64px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    border-bottom: 3px solid var(--accent);
+  }
+
+  .logo {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-family: 'Syne', sans-serif;
+    font-weight: 800;
+    font-size: 1.3rem;
+    color: white;
+    letter-spacing: -0.5px;
+  }
+
+  .logo-dot {
+    width: 10px; height: 10px;
+    background: var(--accent);
+    border-radius: 50%;
+    animation: pulse 2s ease-in-out infinite;
+  }
+
+  @keyframes pulse {
+    0%, 100% { transform: scale(1); opacity: 1; }
+    50% { transform: scale(1.4); opacity: 0.7; }
+  }
+
+  .header-right { display: flex; align-items: center; gap: 20px; }
+
+  .user-badge {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: rgba(255,255,255,0.7);
+    font-size: 0.85rem;
+  }
+
+  .avatar {
+    width: 32px; height: 32px;
+    background: linear-gradient(135deg, var(--accent), #ff6b6b);
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'Syne', sans-serif;
+    font-weight: 700;
+    font-size: 0.75rem;
+    color: white;
+  }
+
+  .btn-logout {
+    background: transparent;
+    border: 1px solid rgba(255,255,255,0.2);
+    color: rgba(255,255,255,0.7);
+    padding: 6px 14px;
+    border-radius: 6px;
+    font-size: 0.8rem;
+    cursor: pointer;
+    font-family: 'DM Sans', sans-serif;
+    transition: all 0.2s;
+  }
+
+  .btn-logout:hover {
+    background: rgba(230,57,70,0.2);
+    border-color: var(--accent);
+    color: white;
+  }
+
+  .page-wrapper {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 40px 24px 80px;
+    display: grid;
+    grid-template-columns: 1fr 380px;
+    gap: 32px;
+    align-items: start;
+  }
+
+  .page-title-block {
+    grid-column: 1 / -1;
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    padding-bottom: 24px;
+    border-bottom: 2px solid var(--border);
+    animation: fadeUp 0.5s ease both;
+  }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(16px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  .page-title-block h1 {
+    font-family: 'Syne', sans-serif;
+    font-size: 2.4rem;
+    font-weight: 800;
+    line-height: 1.1;
+    letter-spacing: -1.5px;
+  }
+
+  .page-title-block h1 span { color: var(--accent); }
+
+  .page-subtitle {
+    color: var(--muted);
+    font-size: 0.9rem;
+    line-height: 1.5;
+    max-width: 320px;
+    text-align: right;
+  }
+
+  .card {
+    background: var(--card);
+    border-radius: 16px;
+    border: 1.5px solid var(--border);
+    overflow: hidden;
+    animation: fadeUp 0.5s ease both;
+    animation-delay: 0.1s;
+  }
+
+  .card-header {
+    padding: 20px 28px;
+    border-bottom: 1.5px solid var(--border);
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .card-icon {
+    width: 36px; height: 36px;
+    border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1rem;
+    flex-shrink: 0;
+  }
+
+  .icon-primary { background: rgba(230,57,70,0.1); color: var(--accent); }
+  .icon-blue    { background: rgba(37,99,235,0.1); color: var(--accent2); }
+  .icon-green   { background: rgba(5,150,105,0.1); color: var(--success); }
+
+  .card-header-text h3 {
+    font-family: 'Syne', sans-serif;
+    font-size: 1rem;
+    font-weight: 700;
+    letter-spacing: -0.3px;
+  }
+
+  .card-header-text p { font-size: 0.78rem; color: var(--muted); margin-top: 2px; }
+
+  .card-body { padding: 28px; }
+
+  .form-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 18px;
+  }
+
+  .form-group { display: flex; flex-direction: column; gap: 6px; }
+  .form-group.full { grid-column: 1 / -1; }
+
+  .form-label {
+    font-size: 0.8rem;
+    font-weight: 500;
+    color: var(--ink);
+    letter-spacing: 0.3px;
+    text-transform: uppercase;
+  }
+
+  .form-label span { color: var(--accent); }
+
+  .form-input, .form-select, .form-textarea {
+    width: 100%;
+    padding: 11px 14px;
+    border: 1.5px solid var(--border);
+    border-radius: 8px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.9rem;
+    color: var(--ink);
+    background: var(--paper);
+    transition: border-color 0.2s, box-shadow 0.2s, background 0.3s;
+    outline: none;
+    appearance: none;
+  }
+
+  .form-input:focus, .form-select:focus, .form-textarea:focus {
+    border-color: var(--accent2);
+    box-shadow: 0 0 0 3px rgba(37,99,235,0.1);
+    background: #fff;
+  }
+
+  .smart-filled {
+    border-color: var(--smart) !important;
+    background: rgba(8,145,178,0.04) !important;
+    box-shadow: 0 0 0 3px rgba(8,145,178,0.12) !important;
+    animation: smartPop 0.4s cubic-bezier(0.34,1.56,0.64,1);
+  }
+
+  @keyframes smartPop {
+    from { transform: scale(0.98); opacity: 0.6; }
+    to   { transform: scale(1);    opacity: 1; }
+  }
+
+  .form-select {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath fill='%236b7280' d='M1 1l5 5 5-5'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 14px center;
+    padding-right: 36px;
+    cursor: pointer;
+  }
+
+  .form-textarea {
+    resize: vertical;
+    min-height: 110px;
+    line-height: 1.6;
+  }
+
+  .pincode-row { display: flex; gap: 8px; align-items: stretch; }
+  .pincode-row .form-input { flex: 1; }
+
+  .btn-locate {
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 0 14px;
+    background: var(--ink);
+    color: white;
+    border: none;
+    border-radius: 8px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.82rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.2s;
+    white-space: nowrap;
+  }
+
+  .btn-locate:hover { background: var(--accent2); }
+  .btn-locate:disabled { background: #9ca3af; cursor: not-allowed; }
+
+  .loc-status {
+    display: none;
+    font-size: 0.75rem;
+    margin-top: 5px;
+    padding: 7px 11px;
+    border-radius: 7px;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .loc-status.show { display: flex; }
+  .loc-status.loading { background: rgba(37,99,235,0.06); color: var(--accent2); border: 1px solid rgba(37,99,235,0.15); }
+  .loc-status.success { background: rgba(5,150,105,0.06); color: var(--success); border: 1px solid rgba(5,150,105,0.2); }
+  .loc-status.error   { background: rgba(230,57,70,0.06); color: var(--accent); border: 1px solid rgba(230,57,70,0.2); }
+
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .loc-spinner {
+    display: inline-block;
+    width: 11px; height: 11px;
+    border: 2px solid currentColor;
+    border-top-color: transparent;
+    border-radius: 50%;
+    animation: spin 0.7s linear infinite;
+    flex-shrink: 0;
+  }
+
+  .smart-banner {
+    margin-top: 10px;
+    padding: 12px 16px;
+    background: linear-gradient(135deg, rgba(8,145,178,0.07), rgba(8,145,178,0.02));
+    border: 1.5px solid rgba(8,145,178,0.25);
+    border-radius: 10px;
+    display: none;
+    animation: fadeUp 0.3s ease both;
+  }
+
+  .smart-banner.visible { display: block; }
+
+  .smart-banner-header {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: var(--smart);
+    margin-bottom: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+
+  .smart-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+
+  .smart-chip {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 11px;
+    background: white;
+    border: 1.5px solid rgba(8,145,178,0.2);
+    border-radius: 20px;
+    font-size: 0.78rem;
+    color: var(--ink);
+  }
+
+  .smart-chip-label {
+    color: var(--smart);
+    font-weight: 600;
+    font-size: 0.7rem;
+    text-transform: uppercase;
+  }
+
+  .smart-actions { display: flex; gap: 8px; margin-top: 10px; }
+
+  .smart-apply-btn {
+    padding: 8px 16px;
+    background: var(--smart);
+    color: white;
+    border: none;
+    border-radius: 7px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.8rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .smart-apply-btn:hover { background: #0e7490; }
+
+  .smart-dismiss-btn {
+    padding: 8px 14px;
+    background: transparent;
+    color: var(--muted);
+    border: 1.5px solid var(--border);
+    border-radius: 7px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.8rem;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .smart-dismiss-btn:hover { border-color: var(--muted); color: var(--ink); }
+
+  .severity-row { display: flex; gap: 10px; }
+
+  .severity-btn {
+    flex: 1;
+    padding: 9px 6px;
+    border: 1.5px solid var(--border);
+    border-radius: 8px;
+    background: var(--paper);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.78rem;
+    font-weight: 500;
+    cursor: pointer;
+    text-align: center;
+    transition: all 0.2s;
+    color: var(--muted);
+  }
+
+  .severity-btn:hover { border-color: currentColor; }
+  .severity-btn.low.active    { background: rgba(5,150,105,0.1);  border-color: var(--success); color: var(--success); }
+  .severity-btn.medium.active { background: rgba(217,119,6,0.1);  border-color: var(--warning); color: var(--warning); }
+  .severity-btn.high.active   { background: rgba(230,57,70,0.1);  border-color: var(--accent);  color: var(--accent); }
+  .severity-btn.smart-filled-sev { outline: 2px solid var(--smart); outline-offset: 2px; }
+
+  .desc-meta { display: flex; justify-content: space-between; align-items: center; margin-top: 5px; }
+  .char-count { font-size: 0.72rem; color: var(--muted); }
+  .smart-hint { font-size: 0.72rem; color: var(--smart); font-weight: 500; }
+
+  .upload-zone {
+    border: 2px dashed var(--border);
+    border-radius: 10px;
+    padding: 24px 16px;
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.2s;
+    background: var(--paper);
+    position: relative;
+  }
+
+  .upload-zone:hover, .upload-zone.dragover {
+    border-color: var(--accent2);
+    background: rgba(37,99,235,0.04);
+  }
+
+  .upload-zone input[type="file"] {
+    position: absolute; inset: 0; opacity: 0; cursor: pointer; width: 100%; height: 100%;
+  }
+
+  .upload-icon { font-size: 1.8rem; margin-bottom: 8px; }
+  .upload-zone p { font-size: 0.82rem; color: var(--muted); line-height: 1.5; }
+  .upload-zone strong { color: var(--accent2); }
+
+  .image-preview-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    margin-top: 12px;
+  }
+
+  .preview-item {
+    position: relative;
+    border-radius: 8px;
+    overflow: hidden;
+    aspect-ratio: 1;
+    border: 1.5px solid var(--border);
+  }
+
+  .preview-item img { width: 100%; height: 100%; object-fit: cover; display: block; }
+
+  .preview-remove {
+    position: absolute; top: 4px; right: 4px;
+    width: 20px; height: 20px;
+    background: rgba(0,0,0,0.6); color: white;
+    border: none; border-radius: 50%; font-size: 0.65rem;
+    cursor: pointer; display: flex; align-items: center; justify-content: center;
+    transition: background 0.2s;
+  }
+
+  .preview-remove:hover { background: var(--accent); }
+  .upload-count { font-size: 0.72rem; color: var(--muted); margin-top: 6px; text-align: right; }
+
+  .ai-verify-box {
+    margin-top: 14px;
+    border-radius: 10px;
+    overflow: hidden;
+    border: 1.5px solid var(--border);
+    display: none;
+  }
+
+  .ai-verify-box.visible { display: block; }
+
+  .ai-verify-header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 14px;
+    background: var(--paper);
+    border-bottom: 1px solid var(--border);
+    font-size: 0.78rem;
+    font-weight: 600;
+    color: var(--smart);
+    text-transform: uppercase;
+    letter-spacing: 0.4px;
+  }
+
+  .ai-verify-loading {
+    padding: 16px 14px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 0.82rem;
+    color: var(--muted);
+    background: white;
+  }
+
+  .ai-verify-result { padding: 14px; background: white; display: none; }
+  .ai-verify-result.show { display: block; }
+
+  .verdict-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 10px;
+  }
+
+  .verdict-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 14px;
+    border-radius: 20px;
+    font-size: 0.8rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+
+  .verdict-approved { background: rgba(5,150,105,0.12);  color: var(--success); border: 1px solid rgba(5,150,105,0.3); }
+  .verdict-flagged  { background: rgba(217,119,6,0.12);  color: var(--warning); border: 1px solid rgba(217,119,6,0.3); }
+  .verdict-rejected { background: rgba(230,57,70,0.12);  color: var(--accent);  border: 1px solid rgba(230,57,70,0.3); }
+
+  .confidence-bar-wrap { display: flex; align-items: center; gap: 8px; }
+  .confidence-bar-track { flex: 1; height: 6px; background: var(--border); border-radius: 3px; overflow: hidden; }
+  .confidence-bar-fill { height: 100%; border-radius: 3px; transition: width 0.8s ease; }
+
+  .ai-checks { display: flex; flex-direction: column; gap: 6px; margin-top: 10px; }
+
+  .ai-check-row {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    font-size: 0.78rem;
+    padding: 7px 10px;
+    border-radius: 7px;
+    background: var(--paper);
+  }
+
+  .check-icon { font-size: 0.85rem; flex-shrink: 0; line-height: 1.4; }
+  .check-label { font-weight: 600; color: var(--ink); }
+  .check-note  { color: var(--muted); margin-top: 1px; font-size: 0.73rem; }
+
+  .ai-reason {
+    margin-top: 10px;
+    font-size: 0.78rem;
+    color: var(--ink);
+    background: var(--paper);
+    border-left: 3px solid var(--smart);
+    border-radius: 0 7px 7px 0;
+    padding: 8px 12px;
+    line-height: 1.5;
+  }
+
+  .ai-blocked-msg {
+    margin-top: 10px;
+    padding: 10px 14px;
+    background: rgba(230,57,70,0.07);
+    border-radius: 8px;
+    font-size: 0.8rem;
+    color: var(--accent);
+    border: 1px solid rgba(230,57,70,0.2);
+  }
+
+  .btn-submit {
+    width: 100%;
+    padding: 14px;
+    background: var(--ink);
+    color: white;
+    border: none;
+    border-radius: 10px;
+    font-family: 'Syne', sans-serif;
+    font-size: 1rem;
+    font-weight: 700;
+    letter-spacing: 0.3px;
+    cursor: pointer;
+    transition: all 0.2s;
+    display: flex; align-items: center; justify-content: center; gap: 8px;
+    margin-top: 24px;
+    position: relative; overflow: hidden;
+  }
+
+  .btn-submit::after {
+    content: '';
+    position: absolute; inset: 0;
+    background: linear-gradient(135deg, transparent 40%, rgba(255,255,255,0.08));
+  }
+
+  .btn-submit:hover {
+    background: var(--accent);
+    transform: translateY(-1px);
+    box-shadow: 0 8px 24px rgba(230,57,70,0.3);
+  }
+
+  .btn-submit:disabled { background: #9ca3af; cursor: not-allowed; transform: none; box-shadow: none; }
+  .btn-submit:active { transform: translateY(0); }
+
+  .toast {
+    position: fixed;
+    bottom: 32px; right: 32px;
+    background: var(--ink); color: white;
+    padding: 14px 20px;
+    border-radius: 10px;
+    font-size: 0.88rem;
+    display: flex; align-items: center; gap: 10px;
+    box-shadow: 0 10px 32px rgba(0,0,0,0.25);
+    transform: translateY(80px); opacity: 0;
+    transition: all 0.35s cubic-bezier(0.34,1.56,0.64,1);
+    z-index: 999;
+    border-left: 4px solid var(--success);
+  }
+
+  .toast.show { transform: translateY(0); opacity: 1; }
+
+  .sidebar { display: flex; flex-direction: column; gap: 20px; }
+
+  .stats-strip {
+    display: grid; grid-template-columns: repeat(3, 1fr);
+    gap: 1px; background: var(--border);
+    border-radius: 12px; overflow: hidden;
+    border: 1.5px solid var(--border);
+    animation: fadeUp 0.5s ease both; animation-delay: 0.2s;
+  }
+
+  .stat-cell { background: var(--card); padding: 16px 12px; text-align: center; }
+
+  .stat-number {
+    font-family: 'Syne', sans-serif;
+    font-size: 1.6rem; font-weight: 800; letter-spacing: -1px;
+  }
+
+  .stat-label { font-size: 0.7rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.5px; margin-top: 2px; }
+
+  .status-list { display: flex; flex-direction: column; gap: 0; }
+
+  .status-item {
+    padding: 16px 0;
+    border-bottom: 1px solid var(--border);
+    display: flex; flex-direction: column; gap: 6px;
+    animation: fadeUp 0.4s ease both;
+  }
+
+  .status-item:last-child { border-bottom: none; }
+
+  .status-item-top { display: flex; align-items: center; justify-content: space-between; }
+  .status-category { font-size: 0.85rem; font-weight: 500; color: var(--ink); }
+
+  .status-badge {
+    font-size: 0.7rem; font-weight: 600;
+    padding: 3px 9px; border-radius: 20px;
+    text-transform: uppercase; letter-spacing: 0.5px;
+  }
+
+  .badge-pending  { background: rgba(217,119,6,0.12);  color: var(--warning); }
+  .badge-resolved { background: rgba(5,150,105,0.12);  color: var(--success); }
+  .badge-rejected { background: rgba(230,57,70,0.12);  color: var(--accent); }
+  .badge-progress { background: rgba(37,99,235,0.12);  color: var(--accent2); }
+
+  .status-meta { font-size: 0.75rem; color: var(--muted); display: flex; gap: 12px; flex-wrap: wrap; }
+
+  .status-admin-msg {
+    font-size: 0.78rem; color: var(--ink);
+    background: var(--paper);
+    border-left: 3px solid var(--accent2);
+    padding: 6px 10px; border-radius: 0 6px 6px 0;
+  }
+
+  .empty-state { text-align: center; padding: 32px 16px; color: var(--muted); }
+  .empty-icon { font-size: 2.5rem; margin-bottom: 10px; }
+  .empty-state p { font-size: 0.85rem; line-height: 1.5; }
+
+  @media (max-width: 768px) {
+    .page-wrapper { grid-template-columns: 1fr; }
+    .page-title-block { flex-direction: column; align-items: flex-start; gap: 10px; }
+    .page-subtitle { text-align: left; }
+    .form-grid { grid-template-columns: 1fr; }
+    .site-header { padding: 0 20px; }
+    .page-wrapper { padding: 24px 16px 60px; }
+  }
+</style>
+</head>
+<body>
+
+<header class="site-header">
+  <div class="logo">
+    <div class="logo-dot"></div>
+    CivicPulse
+  </div>
+  <div class="header-right">
+    <div class="user-badge">
+      <div class="avatar" id="avatarInitial">U</div>
+      <span id="headerUsername">Citizen</span>
+    </div>
+    <button class="btn-logout" onclick="logout()">Sign Out</button>
+  </div>
+</header>
+
+<main class="page-wrapper">
+
+  <div class="page-title-block">
+    <h1>Report an<br><span>Issue</span></h1>
+    <p class="page-subtitle">Help improve your neighbourhood by reporting civic problems directly to your local authority.</p>
+  </div>
+
+  <div>
+    <div class="card">
+      <div class="card-header">
+        <div class="card-icon icon-primary">📋</div>
+        <div class="card-header-text">
+          <h3>Issue Details</h3>
+          <p>Fill in the form below to submit your complaint</p>
+        </div>
+      </div>
+      <div class="card-body">
+        <div class="form-grid">
+
+          <div class="form-group">
+            <label class="form-label">Full Name <span>*</span></label>
+            <input class="form-input" type="text" id="name" placeholder="Your full name">
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Pincode <span>*</span></label>
+            <div class="pincode-row">
+              <input class="form-input" type="text" id="pincode" placeholder="e.g. 600001" maxlength="6">
+              <button class="btn-locate" id="locBtn" onclick="autoFillLocation()">📍 Use GPS</button>
+            </div>
+            <div class="loc-status" id="locStatus">
+              <span class="loc-spinner" id="locSpinner" style="display:none;"></span>
+              <span id="locMsg"></span>
+            </div>
+          </div>
+
+          <div class="form-group full">
+            <label class="form-label">Street / Locality <span>*</span></label>
+            <input class="form-input" type="text" id="street" placeholder="e.g. Gandhi Street, Anna Nagar">
+          </div>
+
+          <div class="form-group full">
+            <label class="form-label">Full Address</label>
+            <input class="form-input" type="text" id="address" placeholder="House No., Building, Area">
+          </div>
+
+          <div class="form-group full">
+            <label class="form-label">
+              Description <span>*</span>
+              <span style="color:var(--smart); font-size:0.68rem; text-transform:none; font-weight:500; margin-left:6px;">💡 Smart suggestions as you type</span>
+            </label>
+            <textarea class="form-textarea" id="description"
+              placeholder="Describe the issue in detail — e.g. 'There is a large pothole on the main road near my house for the past 10 days, vehicles are getting damaged…'"
+              oninput="onDescriptionInput()"
+            ></textarea>
+            <div class="desc-meta">
+              <span class="smart-hint" id="smartHint"></span>
+              <span class="char-count" id="charCount">0 chars</span>
+            </div>
+
+            <div class="smart-banner" id="smartBanner">
+              <div class="smart-banner-header">
+                <span>💡</span>
+                <span>Smart Suggestions — Based on your description</span>
+              </div>
+              <div class="smart-chips" id="smartChips"></div>
+              <div class="smart-actions">
+                <button class="smart-apply-btn" onclick="applySmartSuggestions()">✓ Apply Suggestions</button>
+                <button class="smart-dismiss-btn" onclick="dismissBanner()">Dismiss</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Issue Category <span>*</span></label>
+            <select class="form-select" id="issueType">
+              <option value="">— Select Category —</option>
+              <optgroup label="💧 Water">
+                <option>Water Leakage</option>
+                <option>No Water Supply</option>
+                <option>Dirty Water Supply</option>
+                <option>Broken Water Pipe</option>
+              </optgroup>
+              <optgroup label="🚧 Road & Transport">
+                <option>Potholes</option>
+                <option>Road Damage</option>
+                <option>Road Blockage</option>
+                <option>Traffic Signal Not Working</option>
+              </optgroup>
+              <optgroup label="⚡ Electricity">
+                <option>Street Light Not Working</option>
+                <option>Electric Pole Damage</option>
+                <option>Loose Electric Wire</option>
+                <option>Power Fluctuation</option>
+              </optgroup>
+              <optgroup label="🗑️ Sanitation">
+                <option>Garbage Not Collected</option>
+                <option>Drainage Block</option>
+                <option>Sewage Overflow</option>
+                <option>Public Toilet Not Clean</option>
+              </optgroup>
+              <optgroup label="🛡️ Public Safety">
+                <option>Stray Dogs</option>
+                <option>Illegal Construction</option>
+                <option>Water Logging</option>
+                <option>Tree Falling Risk</option>
+              </optgroup>
+              <optgroup label="🔖 Other">
+                <option>Noise Pollution</option>
+                <option>Air Pollution</option>
+                <option>Encroachment</option>
+                <option>Other</option>
+              </optgroup>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Days Suffering <span>*</span></label>
+            <input class="form-input" type="number" id="days" placeholder="e.g. 5" min="1">
+          </div>
+
+          <div class="form-group full">
+            <label class="form-label">Severity</label>
+            <div class="severity-row" id="severityRow">
+              <button class="severity-btn low"    onclick="setSeverity('Low')">🟢 Low</button>
+              <button class="severity-btn medium" onclick="setSeverity('Medium')">🟡 Medium</button>
+              <button class="severity-btn high"   onclick="setSeverity('High')">🔴 High</button>
+            </div>
+          </div>
+
+          <div class="form-group full">
+            <label class="form-label">Photo Evidence <span style="color:var(--muted);font-size:0.7rem;text-transform:none;font-weight:400;">(optional, up to 3 images)</span></label>
+            <div class="upload-zone" id="uploadZone">
+              <input type="file" id="imageInput" accept="image/*" multiple onchange="handleImageSelect(event)">
+              <div class="upload-icon">📷</div>
+              <p><strong>Click to upload</strong> or drag & drop<br>JPG, PNG, WEBP · Max 2MB each</p>
+            </div>
+            <div class="image-preview-grid" id="previewGrid"></div>
+            <div class="upload-count" id="uploadCount"></div>
+
+            <div class="ai-verify-box" id="aiVerifyBox">
+              <div class="ai-verify-header">
+                <span>🤖</span>
+                <span>AI Image Verification</span>
+              </div>
+              <div class="ai-verify-loading" id="aiVerifyLoading">
+                <div class="loc-spinner"></div>
+                <span id="aiLoadingMsg">Analyzing your photo…</span>
+              </div>
+              <div class="ai-verify-result" id="aiVerifyResult">
+                <div class="verdict-row">
+                  <div>
+                    <div style="font-size:0.7rem;color:var(--muted);text-transform:uppercase;letter-spacing:0.4px;margin-bottom:4px;">Verdict</div>
+                    <span class="verdict-badge" id="verdictBadge">—</span>
+                  </div>
+                  <div style="text-align:right;">
+                    <div style="font-size:0.7rem;color:var(--muted);text-transform:uppercase;letter-spacing:0.4px;margin-bottom:4px;">Confidence</div>
+                    <div class="confidence-bar-wrap" style="justify-content:flex-end;">
+                      <span style="font-size:0.82rem;font-weight:600;" id="confNum">—</span>
+                      <div class="confidence-bar-track" style="width:80px;">
+                        <div class="confidence-bar-fill" id="confBar" style="width:0%;background:var(--success);"></div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+                <div class="ai-checks" id="aiChecks"></div>
+                <div class="ai-reason" id="aiReason" style="display:none;"></div>
+                <div class="ai-blocked-msg" id="aiBlockedMsg" style="display:none;">
+                  ⛔ This photo could not be verified. Please upload a clear, real photo of the actual issue.
+                </div>
+              </div>
+            </div>
+          </div>
+
+        </div>
+
+        <button class="btn-submit" id="submitBtn" onclick="submitIssue()">
+          <span>Submit Report</span>
+          <span>→</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <aside class="sidebar">
+
+    <div class="stats-strip">
+      <div class="stat-cell">
+        <div class="stat-number" id="statTotal">0</div>
+        <div class="stat-label">Total</div>
+      </div>
+      <div class="stat-cell">
+        <div class="stat-number" id="statPending" style="color:var(--warning)">0</div>
+        <div class="stat-label">Pending</div>
+      </div>
+      <div class="stat-cell">
+        <div class="stat-number" id="statResolved" style="color:var(--success)">0</div>
+        <div class="stat-label">Resolved</div>
+      </div>
+    </div>
+
+    <div class="card" style="animation-delay:0.25s">
+      <div class="card-header">
+        <div class="card-icon icon-blue">📊</div>
+        <div class="card-header-text">
+          <h3>My Reports</h3>
+          <p>Track status of your submissions</p>
+        </div>
+      </div>
+      <div class="card-body" style="padding-top:8px; padding-bottom:8px;">
+        <div class="status-list" id="statusBox">
+          <div class="empty-state">
+            <div class="empty-icon">📭</div>
+            <p>No reports yet. Submit your first issue above!</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card" style="animation-delay:0.3s; border-color: rgba(37,99,235,0.2);">
+      <div class="card-header" style="background: rgba(37,99,235,0.03);">
+        <div class="card-icon icon-green">💡</div>
+        <div class="card-header-text">
+          <h3>Tips for Faster Resolution</h3>
+          <p>Help us help you</p>
+        </div>
+      </div>
+      <div class="card-body">
+        <ul style="list-style:none; display:flex; flex-direction:column; gap:10px;">
+          <li style="display:flex; gap:10px; font-size:0.82rem; color:var(--muted); align-items:flex-start;">
+            <span style="color:var(--success); flex-shrink:0">✓</span>
+            Be specific about the exact location and landmark
+          </li>
+          <li style="display:flex; gap:10px; font-size:0.82rem; color:var(--muted); align-items:flex-start;">
+            <span style="color:var(--success); flex-shrink:0">✓</span>
+            Mention how long the issue has persisted
+          </li>
+          <li style="display:flex; gap:10px; font-size:0.82rem; color:var(--muted); align-items:flex-start;">
+            <span style="color:var(--success); flex-shrink:0">✓</span>
+            Rate severity honestly to prioritise urgent cases
+          </li>
+          <li style="display:flex; gap:10px; font-size:0.82rem; color:var(--muted); align-items:flex-start;">
+            <span style="color:var(--success); flex-shrink:0">✓</span>
+            One report per issue — avoid duplicate submissions
+          </li>
+        </ul>
+      </div>
+    </div>
+
+  </aside>
+
+</main>
+
+<div class="toast" id="toast">
+  <span id="toastIcon">✅</span>
+  <span id="toastMsg">Issue submitted successfully!</span>
+</div>
+
+<script>
+  let selectedSeverity = 'Medium';
+  let uploadedImages = [];
+  let smartSuggestions = null;
+  let descTimer = null;
+  let aiVerdict = null;
+  let currentUser = '';
+
+  // ── GPS ──
+  function autoFillLocation() {
+    const btn = document.getElementById('locBtn');
+    const statusEl = document.getElementById('locStatus');
+    const spinner = document.getElementById('locSpinner');
+    const msgEl = document.getElementById('locMsg');
+
+    function setStatus(msg, type) {
+      statusEl.className = 'loc-status show ' + type;
+      msgEl.textContent = msg;
+      spinner.style.display = type === 'loading' ? 'inline-block' : 'none';
+      if (type !== 'loading') setTimeout(() => { statusEl.className = 'loc-status'; }, 4500);
+    }
+
+    function smartFill(id, value) {
+      const el = document.getElementById(id);
+      el.value = value;
+      el.classList.add('smart-filled');
+      setTimeout(() => el.classList.remove('smart-filled'), 2200);
+    }
+
+    if (!navigator.geolocation) { setStatus('GPS உங்கள் browser-ல் support இல்லை.', 'error'); return; }
+
+    btn.disabled = true;
+    btn.textContent = '⏳ Locating…';
+    setStatus('📡 உங்கள் location detect பண்றோம்…', 'loading');
+
+    navigator.geolocation.getCurrentPosition(
+      async (pos) => {
+        const { latitude: lat, longitude: lng } = pos.coords;
+        try {
+          const res = await fetch(`https://nominatim.openstreetmap.org/reverse?lat=${lat}&lon=${lng}&format=json`, { headers: { 'Accept-Language': 'en-IN,en' } });
+          const data = await res.json();
+          const a = data.address || {};
+          if (a.postcode) smartFill('pincode', a.postcode);
+          const streetParts = [a.road, a.neighbourhood, a.suburb, a.quarter, a.village].filter(Boolean);
+          if (streetParts.length) smartFill('street', streetParts.join(', '));
+          const fullParts = [a.house_number, a.road, a.neighbourhood || a.suburb, a.city || a.town || a.county, a.state, a.postcode].filter(Boolean);
+          if (fullParts.length) smartFill('address', fullParts.join(', '));
+          setStatus('✅ Location filled! சரிபார்த்து திருத்தலாம்.', 'success');
+        } catch (e) {
+          setStatus('⚠️ Address fetch ஆகவில்லை. Manual-ஆ enter பண்ணுங்க.', 'error');
+        }
+        btn.disabled = false;
+        btn.innerHTML = '📍 Use GPS';
+      },
+      (err) => {
+        const msgs = { 1: 'Location permission deny ஆச்சு.', 2: 'GPS signal கிடைக்கவில்லை.', 3: 'Timeout ஆச்சு.' };
+        setStatus('❌ ' + (msgs[err.code] || 'Location error.'), 'error');
+        btn.disabled = false;
+        btn.innerHTML = '📍 Use GPS';
+      },
+      { timeout: 10000, maximumAge: 60000, enableHighAccuracy: false }
+    );
+  }
+
+  // ── KEYWORD RULES ──
+  const RULES = [
+    { keywords: ['water leak','pipe leak','water pipe','burst pipe','water burst'], category: 'Water Leakage', severity: 'High' },
+    { keywords: ['no water','water supply','water not coming','water cut'], category: 'No Water Supply', severity: 'High' },
+    { keywords: ['dirty water','brown water','smell water','contaminated water','murky water'], category: 'Dirty Water Supply', severity: 'High' },
+    { keywords: ['broken pipe','damaged pipe'], category: 'Broken Water Pipe', severity: 'Medium' },
+    { keywords: ['pothole','pot hole','road hole','crater road'], category: 'Potholes', severity: 'Medium' },
+    { keywords: ['road damage','road broken','road crack','damaged road'], category: 'Road Damage', severity: 'Medium' },
+    { keywords: ['road block','road closed','blocked road','road encroach'], category: 'Road Blockage', severity: 'Medium' },
+    { keywords: ['signal not working','traffic light','traffic signal'], category: 'Traffic Signal Not Working', severity: 'High' },
+    { keywords: ['street light','streetlight','light not working','lamp post'], category: 'Street Light Not Working', severity: 'Medium' },
+    { keywords: ['electric pole','pole damage','pole broken'], category: 'Electric Pole Damage', severity: 'High' },
+    { keywords: ['loose wire','hanging wire','open wire','wire dangling'], category: 'Loose Electric Wire', severity: 'High' },
+    { keywords: ['power cut','power fluctuation','voltage','electricity fluctuation'], category: 'Power Fluctuation', severity: 'Medium' },
+    { keywords: ['garbage','waste not collected','trash not','dustbin full','garbage not'], category: 'Garbage Not Collected', severity: 'Medium' },
+    { keywords: ['drain block','drainage block','clogged drain','blocked drain'], category: 'Drainage Block', severity: 'Medium' },
+    { keywords: ['sewage overflow','sewage','sewer overflow','manhole overflow'], category: 'Sewage Overflow', severity: 'High' },
+    { keywords: ['toilet','public toilet','restroom dirty'], category: 'Public Toilet Not Clean', severity: 'Low' },
+    { keywords: ['stray dog','street dog','dog attack','dog bite'], category: 'Stray Dogs', severity: 'High' },
+    { keywords: ['illegal construction','unauthorized building','illegal building'], category: 'Illegal Construction', severity: 'Medium' },
+    { keywords: ['water logging','waterlog','flood','water stagnant','standing water'], category: 'Water Logging', severity: 'High' },
+    { keywords: ['tree falling','tree danger','tree collapse','tree branch'], category: 'Tree Falling Risk', severity: 'High' },
+    { keywords: ['noise','loud sound','sound pollution','music loud'], category: 'Noise Pollution', severity: 'Low' },
+    { keywords: ['air pollution','smoke','dust pollution','pollution'], category: 'Air Pollution', severity: 'Medium' },
+    { keywords: ['encroachment','encroach'], category: 'Encroachment', severity: 'Medium' },
+  ];
+
+  function extractDays(text) {
+    const t = text.toLowerCase();
+    const dayMatch = t.match(/(\d+)\s*day/);    if (dayMatch) return parseInt(dayMatch[1]);
+    const weekMatch = t.match(/(\d+)\s*week/);  if (weekMatch) return parseInt(weekMatch[1]) * 7;
+    const monthMatch = t.match(/(\d+)\s*month/);if (monthMatch) return parseInt(monthMatch[1]) * 30;
+    if (t.includes('today') || t.includes('just now')) return 1;
+    if (t.includes('yesterday')) return 2;
+    if (t.includes('long time') || t.includes('months')) return 30;
+    if (t.includes('week')) return 7;
+    return null;
+  }
+
+  function upgradeSeverityByUrgency(text, base) {
+    const urgentWords = ['danger','dangerous','accident','emergency','urgent','injury','injured','dead','death','blood','fire','electric shock','shock','collapse','flood','overflow'];
+    if (urgentWords.some(w => text.toLowerCase().includes(w)) && base !== 'High') return 'High';
+    return base;
+  }
+
+  function detectFromDescription(text) {
+    if (text.length < 15) return null;
+    const lower = text.toLowerCase();
+    let matched = null;
+    for (const rule of RULES) {
+      for (const kw of rule.keywords) {
+        if (lower.includes(kw)) { matched = { category: rule.category, severity: rule.severity }; break; }
+      }
+      if (matched) break;
+    }
+    if (!matched) return null;
+    const days = extractDays(text);
+    return { category: matched.category, severity: upgradeSeverityByUrgency(text, matched.severity), days: days || null };
+  }
+
+  function onDescriptionInput() {
+    const text = document.getElementById('description').value;
+    document.getElementById('charCount').textContent = text.length + ' chars';
+    clearTimeout(descTimer);
+    if (text.length < 15) { document.getElementById('smartHint').textContent = ''; return; }
+    document.getElementById('smartHint').textContent = '💡 Detecting issue type…';
+    descTimer = setTimeout(() => {
+      const result = detectFromDescription(text);
+      if (result) {
+        smartSuggestions = result;
+        showSmartBanner(result);
+        document.getElementById('smartHint').textContent = '✓ Suggestions ready below!';
+      } else {
+        document.getElementById('smartBanner').classList.remove('visible');
+        document.getElementById('smartHint').textContent = '';
+      }
+    }, 600);
+  }
+
+  function showSmartBanner(data) {
+    document.getElementById('smartChips').innerHTML = `
+      <div class="smart-chip"><span class="smart-chip-label">Category</span><span>📂 ${data.category}</span></div>
+      <div class="smart-chip"><span class="smart-chip-label">Severity</span><span>${data.severity === 'High' ? '🔴' : data.severity === 'Medium' ? '🟡' : '🟢'} ${data.severity}</span></div>
+      ${data.days ? `<div class="smart-chip"><span class="smart-chip-label">Days</span><span>📅 ${data.days} day${data.days > 1 ? 's' : ''}</span></div>` : ''}
+    `;
+    document.getElementById('smartBanner').classList.add('visible');
+  }
+
+  function applySmartSuggestions() {
+    if (!smartSuggestions) return;
+    const select = document.getElementById('issueType');
+    select.value = smartSuggestions.category;
+    select.classList.add('smart-filled');
+    setTimeout(() => select.classList.remove('smart-filled'), 2000);
+    setSeverity(smartSuggestions.severity);
+    const activeBtn = document.querySelector('.severity-btn.' + smartSuggestions.severity.toLowerCase());
+    if (activeBtn) { activeBtn.classList.add('smart-filled-sev'); setTimeout(() => activeBtn.classList.remove('smart-filled-sev'), 2000); }
+    if (smartSuggestions.days) {
+      const daysInput = document.getElementById('days');
+      daysInput.value = smartSuggestions.days;
+      daysInput.classList.add('smart-filled');
+      setTimeout(() => daysInput.classList.remove('smart-filled'), 2000);
+    }
+    showToast('💡 Smart suggestions applied!');
+    dismissBanner();
+  }
+
+  function dismissBanner() {
+    document.getElementById('smartBanner').classList.remove('visible');
+    document.getElementById('smartHint').textContent = '';
+    smartSuggestions = null;
+  }
+
+  function setSeverity(val) {
+    selectedSeverity = val;
+    document.querySelectorAll('.severity-btn').forEach(btn => btn.classList.remove('active', 'smart-filled-sev'));
+    const activeBtn = document.querySelector('.severity-btn.' + val.toLowerCase());
+    if (activeBtn) activeBtn.classList.add('active');
+  }
+  setSeverity('Medium');
+
+  // ── IMAGE HANDLING ──
+  function handleImageSelect(event) {
+    const files = Array.from(event.target.files);
+    const remaining = 3 - uploadedImages.length;
+    files.slice(0, remaining).forEach(file => {
+      if (file.size > 2 * 1024 * 1024) { showToast(`"${file.name}" exceeds 2MB limit.`, true); return; }
+      const reader = new FileReader();
+      reader.onload = e => {
+        uploadedImages.push(e.target.result);
+        renderPreviews();
+        if (uploadedImages.length === 1) verifyImageWithAI(e.target.result, file.type || 'image/jpeg');
+      };
+      reader.readAsDataURL(file);
+    });
+    event.target.value = '';
+  }
+
+  function renderPreviews() {
+    const grid = document.getElementById('previewGrid');
+    const count = document.getElementById('uploadCount');
+    grid.innerHTML = uploadedImages.map((src, i) => `
+      <div class="preview-item">
+        <img src="${src}" alt="Issue photo ${i+1}">
+        <button class="preview-remove" onclick="removeImage(${i})">✕</button>
+      </div>
+    `).join('');
+    count.textContent = uploadedImages.length > 0 ? `${uploadedImages.length}/3 photo${uploadedImages.length > 1 ? 's' : ''} added` : '';
+    document.getElementById('uploadZone').style.display = uploadedImages.length >= 3 ? 'none' : 'block';
+  }
+
+  function removeImage(index) {
+    uploadedImages.splice(index, 1);
+    renderPreviews();
+    if (uploadedImages.length === 0) {
+      aiVerdict = null;
+      document.getElementById('aiVerifyBox').classList.remove('visible');
+    }
+  }
+
+  const zone = document.getElementById('uploadZone');
+  zone.addEventListener('dragover', e => { e.preventDefault(); zone.classList.add('dragover'); });
+  zone.addEventListener('dragleave', () => zone.classList.remove('dragover'));
+  zone.addEventListener('drop', e => {
+    e.preventDefault(); zone.classList.remove('dragover');
+    handleImageSelect({ target: { files: Array.from(e.dataTransfer.files).filter(f => f.type.startsWith('image/')), value: '' } });
+  });
+
+  // ── AI VERIFY ──
+  async function verifyImageWithAI(base64DataUrl, mimeType) {
+    aiVerdict = null;
+    const box = document.getElementById('aiVerifyBox');
+    const loading = document.getElementById('aiVerifyLoading');
+    const result = document.getElementById('aiVerifyResult');
+    const loadMsg = document.getElementById('aiLoadingMsg');
+
+    box.classList.add('visible');
+    loading.style.display = 'flex';
+    result.classList.remove('show');
+
+    const msgs = ['Analyzing photo authenticity…','Checking if this is a real civic issue…','Matching issue type…','Assessing severity…','Finalising verdict…'];
+    let mi = 0;
+    const ticker = setInterval(() => { loadMsg.textContent = msgs[++mi % msgs.length]; }, 1500);
+
+    const issueCategory = document.getElementById('issueType').value || 'civic issue';
+    const systemPrompt = `You are a strict image moderator for a government civic complaint portal. 
+Analyze the image and respond ONLY with a valid JSON object — no markdown, no backticks, nothing else.
+
+JSON schema:
+{
+  "verdict": "approved" | "flagged" | "rejected",
+  "confidence": <integer 0-100>,
+  "is_real_photo": true | false,
+  "is_civic_issue": true | false,
+  "matches_category": true | false,
+  "severity_signal": "low" | "medium" | "high",
+  "checks": [
+    { "label": "Real photograph", "pass": true|false, "note": "short reason" },
+    { "label": "Civic issue visible", "pass": true|false, "note": "short reason" },
+    { "label": "Matches reported category", "pass": true|false, "note": "short reason" },
+    { "label": "No manipulation detected", "pass": true|false, "note": "short reason" }
+  ],
+  "reason": "1-2 sentence explanation for the verdict in simple English"
+}
+
+Verdict rules:
+- "approved"  → real photo, genuine civic issue, looks authentic
+- "flagged"   → real photo but issue unclear / category mismatch / minor concerns
+- "rejected"  → AI-generated, screenshot, irrelevant, inappropriate, or clearly fake
+
+The reported issue category is: ${issueCategory}`;
+
+    try {
+      const base64 = base64DataUrl.split(',')[1];
+      const response = await fetch('/api/verify', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          model: 'claude-sonnet-4-20250514',
+          max_tokens: 600,
+          system: systemPrompt,
+          messages: [{ role: 'user', content: [
+            { type: 'image', source: { type: 'base64', media_type: mimeType, data: base64 } },
+            { type: 'text', text: 'Verify this image. Return ONLY the JSON.' }
+          ]}]
+        })
+      });
+      clearInterval(ticker);
+      const data = await response.json();
+      let raw = data.content.map(b => b.text || '').join('').replace(/```json|```/g, '').trim();
+      renderVerifyResult(JSON.parse(raw));
+    } catch (err) {
+      clearInterval(ticker);
+      loading.style.display = 'none';
+      result.innerHTML = `<p style="font-size:0.8rem;color:var(--accent);padding:12px;">Verification failed. Please try uploading again.</p>`;
+      result.classList.add('show');
+      aiVerdict = 'rejected';
+    }
+  }
+
+  function renderVerifyResult(res) {
+    const loading = document.getElementById('aiVerifyLoading');
+    const result  = document.getElementById('aiVerifyResult');
+    const badge   = document.getElementById('verdictBadge');
+    const confNum = document.getElementById('confNum');
+    const confBar = document.getElementById('confBar');
+    const checks  = document.getElementById('aiChecks');
+    const reason  = document.getElementById('aiReason');
+    const blocked = document.getElementById('aiBlockedMsg');
+
+    aiVerdict = res.verdict;
+
+    const verdictMap = {
+      approved: { label: '✅ Approved', cls: 'verdict-approved', barColor: 'var(--success)' },
+      flagged:  { label: '⚠️ Flagged',  cls: 'verdict-flagged',  barColor: 'var(--warning)' },
+      rejected: { label: '❌ Rejected', cls: 'verdict-rejected', barColor: 'var(--accent)'  }
+    };
+    const vm = verdictMap[res.verdict] || verdictMap.rejected;
+    badge.textContent = vm.label;
+    badge.className   = 'verdict-badge ' + vm.cls;
+
+    const conf = Math.round(res.confidence);
+    confNum.textContent      = conf + '%';
+    confBar.style.width      = conf + '%';
+    confBar.style.background = vm.barColor;
+
+    checks.innerHTML = (res.checks || []).map(c => `
+      <div class="ai-check-row">
+        <span class="check-icon">${c.pass ? '✅' : '❌'}</span>
+        <div>
+          <div class="check-label">${c.label}</div>
+          <div class="check-note">${c.note || ''}</div>
+        </div>
+      </div>
+    `).join('');
+
+    if (res.reason) { reason.textContent = '💬 ' + res.reason; reason.style.display = 'block'; }
+    blocked.style.display = res.verdict !== 'approved' ? 'block' : 'none';
+    loading.style.display = 'none';
+    result.classList.add('show');
+
+    if (res.verdict === 'approved' && res.severity_signal) {
+      const sev = res.severity_signal.charAt(0).toUpperCase() + res.severity_signal.slice(1);
+      if (!document.querySelector('.severity-btn.active')) setSeverity(sev);
+    }
+  }
+
+  // ── TOAST ──
+  function showToast(msg, isError = false) {
+    const t = document.getElementById('toast');
+    document.getElementById('toastMsg').textContent = msg;
+    document.getElementById('toastIcon').textContent = isError ? '❌' : '✅';
+    t.style.borderLeftColor = isError ? 'var(--accent)' : 'var(--success)';
+    t.classList.add('show');
+    setTimeout(() => t.classList.remove('show'), 3500);
+  }
+
+  // ── SUBMIT → API ──
+  async function submitIssue() {
+    // AI verification gate
+    if (uploadedImages.length > 0 && aiVerdict === null) {
+      showToast('⏳ Please wait — AI is still verifying your photo.', true);
+      return;
+    }
+    if (uploadedImages.length > 0 && aiVerdict !== 'approved') {
+      showToast('❌ Only AI-approved photos can be submitted. Please upload a valid photo.', true);
+      return;
+    }
+
+    const name        = document.getElementById('name').value.trim();
+    const street      = document.getElementById('street').value.trim();
+    const pincode     = document.getElementById('pincode').value.trim();
+    const days        = document.getElementById('days').value.trim();
+    const issueType   = document.getElementById('issueType').value;
+    const description = document.getElementById('description').value.trim();
+
+    if (!name || !street || !pincode || !days || !issueType || !description) {
+      showToast('Please fill in all required fields.', true);
+      return;
+    }
+
+    const btn = document.getElementById('submitBtn');
+    btn.disabled = true;
+    btn.innerHTML = '<span>Submitting…</span>';
+
+    const issue = {
+      user: currentUser,
+      name,
+      address: document.getElementById('address').value.trim(),
+      street, pincode,
+      days: parseInt(days),
+      issueType, description,
+      severity: selectedSeverity,
+      status: 'Pending',
+      submittedAt: new Date().toLocaleDateString('en-IN', { day:'numeric', month:'short', year:'numeric' }),
+      adminMessage: '',
+      images: [...uploadedImages],
+      aiVerified: aiVerdict
+    };
+
+    try {
+      const res = await fetch('/api/issues', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(issue)
+      });
+      const data = await res.json();
+      if (!data.success) throw new Error('Failed');
+
+      // Reset form
+      ['name','address','street','pincode','days','description'].forEach(id => document.getElementById(id).value = '');
+      document.getElementById('issueType').value = '';
+      document.getElementById('charCount').textContent = '0 chars';
+      uploadedImages = [];
+      renderPreviews();
+      document.getElementById('uploadZone').style.display = 'block';
+      dismissBanner();
+      setSeverity('Medium');
+      aiVerdict = null;
+      document.getElementById('aiVerifyBox').classList.remove('visible');
+      document.getElementById('aiVerifyResult').classList.remove('show');
+
+      showToast('Issue submitted! We will update you shortly.');
+      loadStatus();
+    } catch (e) {
+      showToast('❌ Failed to submit. Please try again.', true);
+    }
+
+    btn.disabled = false;
+    btn.innerHTML = '<span>Submit Report</span><span>→</span>';
+  }
+
+  // ── STATUS PANEL → API ──
+  async function loadStatus() {
+    try {
+      const res = await fetch(`/api/issues/user/${encodeURIComponent(currentUser)}`);
+      const myIssues = await res.json();
+
+      document.getElementById('statTotal').textContent    = myIssues.length;
+      document.getElementById('statPending').textContent  = myIssues.filter(i => i.status === 'Pending' || i.status === 'In Progress').length;
+      document.getElementById('statResolved').textContent = myIssues.filter(i => i.status === 'Resolved').length;
+
+      const box = document.getElementById('statusBox');
+      if (!myIssues.length) {
+        box.innerHTML = `<div class="empty-state"><div class="empty-icon">📭</div><p>No reports yet. Submit your first issue above!</p></div>`;
+        return;
+      }
+
+      const badgeMap = { 'Pending':'badge-pending','In Progress':'badge-progress','Noted by Admin':'badge-progress','Resolved':'badge-resolved','Rejected':'badge-rejected' };
+      box.innerHTML = [...myIssues].reverse().map(issue => `
+        <div class="status-item">
+          <div class="status-item-top">
+            <span class="status-category">${issue.issueType}</span>
+            <span class="status-badge ${badgeMap[issue.status] || 'badge-pending'}">${issue.status}</span>
+          </div>
+          <div class="status-meta">
+            <span>📍 ${issue.street}</span>
+            <span>📅 ${issue.submittedAt || 'Recently'}</span>
+            ${issue.severity ? `<span>⚠️ ${issue.severity}</span>` : ''}
+          </div>
+          ${issue.adminMessage ? `<div class="status-admin-msg">💬 ${issue.adminMessage}</div>` : ''}
+          ${issue.images && issue.images.length ? `
+            <div style="display:flex;gap:6px;margin-top:4px;">
+              ${issue.images.map(src => `<img src="${src}" style="width:48px;height:48px;object-fit:cover;border-radius:6px;border:1px solid var(--border);">`).join('')}
+            </div>` : ''}
+        </div>
+      `).join('');
+    } catch (e) {
+      console.error('Failed to load issues:', e);
+    }
+  }
+
+  function logout() {
+    sessionStorage.removeItem('currentUser');
+    window.location.href = 'index.html';
+  }
+
+  window.onload = function() {
+    currentUser = sessionStorage.getItem('currentUser') || localStorage.getItem('currentUser') || 'Citizen';
+    document.getElementById('headerUsername').textContent = currentUser;
+    document.getElementById('avatarInitial').textContent = currentUser.charAt(0).toUpperCase();
+    loadStatus();
+    // Auto-refresh every 30 seconds to get admin updates
+    setInterval(loadStatus, 30000);
+  };
+</script>
+</body>
+</html>

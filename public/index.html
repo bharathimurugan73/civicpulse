@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CivicPulse — Login</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root { --ink:#0d1117; --paper:#f5f2eb; --accent:#e63946; --accent2:#2563eb; --muted:#6b7280; --border:#d1cfc5; --success:#059669; }
+  *,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+  body{font-family:'DM Sans',sans-serif;background:var(--ink);min-height:100vh;display:flex;overflow:hidden;}
+  .left-panel{flex:1;background:var(--ink);display:flex;flex-direction:column;justify-content:center;padding:60px;position:relative;overflow:hidden;}
+  .left-panel::before{content:'';position:absolute;width:600px;height:600px;border-radius:50%;background:radial-gradient(circle,rgba(230,57,70,0.15) 0%,transparent 70%);top:-200px;left:-200px;pointer-events:none;}
+  .left-panel::after{content:'';position:absolute;width:400px;height:400px;border-radius:50%;background:radial-gradient(circle,rgba(37,99,235,0.12) 0%,transparent 70%);bottom:-100px;right:-100px;pointer-events:none;}
+  .brand{display:flex;align-items:center;gap:12px;margin-bottom:60px;}
+  .brand-dot{width:12px;height:12px;background:var(--accent);border-radius:50%;animation:pulse 2s ease-in-out infinite;flex-shrink:0;}
+  @keyframes pulse{0%,100%{transform:scale(1);box-shadow:0 0 0 0 rgba(230,57,70,0.4);}50%{transform:scale(1.2);box-shadow:0 0 0 8px rgba(230,57,70,0);}}
+  .brand-name{font-family:'Syne',sans-serif;font-size:1.4rem;font-weight:800;color:white;letter-spacing:-0.5px;}
+  .hero-text{position:relative;z-index:1;}
+  .hero-text h1{font-family:'Syne',sans-serif;font-size:3.8rem;font-weight:800;color:white;line-height:1.05;letter-spacing:-2px;margin-bottom:20px;}
+  .hero-text h1 em{font-style:normal;color:var(--accent);}
+  .hero-text p{color:rgba(255,255,255,0.45);font-size:1rem;line-height:1.7;max-width:380px;}
+  .stat-row{display:flex;gap:32px;margin-top:48px;position:relative;z-index:1;}
+  .stat{display:flex;flex-direction:column;gap:4px;}
+  .stat-num{font-family:'Syne',sans-serif;font-size:1.8rem;font-weight:800;color:white;letter-spacing:-1px;}
+  .stat-label{font-size:0.72rem;color:rgba(255,255,255,0.35);text-transform:uppercase;letter-spacing:1px;}
+  .divider-vert{width:1px;background:rgba(255,255,255,0.1);}
+  .right-panel{width:460px;background:var(--paper);display:flex;flex-direction:column;justify-content:center;padding:60px 50px;position:relative;overflow-y:auto;}
+  .right-panel h2{font-family:'Syne',sans-serif;font-size:1.8rem;font-weight:800;color:var(--ink);letter-spacing:-0.8px;margin-bottom:6px;}
+  .right-panel .sub{color:var(--muted);font-size:0.88rem;margin-bottom:32px;}
+  .role-selector{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:28px;}
+  .role-card{border:2px solid var(--border);border-radius:12px;padding:18px 14px;cursor:pointer;text-align:center;background:white;transition:all 0.2s;}
+  .role-card:hover{border-color:var(--accent2);transform:translateY(-2px);}
+  .role-card.selected{border-color:var(--accent);background:rgba(230,57,70,0.04);}
+  .role-icon{font-size:1.8rem;margin-bottom:6px;}
+  .role-title{font-family:'Syne',sans-serif;font-size:0.85rem;font-weight:700;color:var(--ink);}
+  .role-desc{font-size:0.7rem;color:var(--muted);margin-top:3px;}
+  .form-section{display:none;}
+  .form-section.active{display:block;animation:slideIn 0.3s ease;}
+  @keyframes slideIn{from{opacity:0;transform:translateY(10px);}to{opacity:1;transform:translateY(0);}}
+  .back-btn{background:none;border:none;color:var(--muted);font-family:'DM Sans',sans-serif;font-size:0.82rem;cursor:pointer;padding:0;margin-bottom:24px;display:flex;align-items:center;gap:6px;transition:color 0.2s;}
+  .back-btn:hover{color:var(--ink);}
+  .form-group{display:flex;flex-direction:column;gap:6px;margin-bottom:16px;}
+  .form-label{font-size:0.78rem;font-weight:500;color:var(--ink);text-transform:uppercase;letter-spacing:0.4px;}
+  .form-input{padding:12px 14px;border:1.5px solid var(--border);border-radius:8px;font-family:'DM Sans',sans-serif;font-size:0.92rem;color:var(--ink);background:white;outline:none;transition:border-color 0.2s,box-shadow 0.2s;width:100%;}
+  .form-input:focus{border-color:var(--accent2);box-shadow:0 0 0 3px rgba(37,99,235,0.1);}
+  .role-tag{display:inline-flex;align-items:center;gap:6px;background:rgba(230,57,70,0.1);color:var(--accent);font-size:0.75rem;font-weight:600;padding:4px 10px;border-radius:20px;margin-bottom:20px;font-family:'Syne',sans-serif;}
+  .btn-primary{width:100%;padding:13px;background:var(--ink);color:white;border:none;border-radius:9px;font-family:'Syne',sans-serif;font-size:0.95rem;font-weight:700;cursor:pointer;transition:all 0.2s;margin-top:4px;}
+  .btn-primary:hover{background:var(--accent);transform:translateY(-1px);box-shadow:0 6px 20px rgba(230,57,70,0.3);}
+  .btn-primary:disabled{opacity:0.6;cursor:not-allowed;transform:none;box-shadow:none;}
+  .btn-secondary{width:100%;padding:13px;background:transparent;color:var(--ink);border:1.5px solid var(--border);border-radius:9px;font-family:'Syne',sans-serif;font-size:0.95rem;font-weight:700;cursor:pointer;transition:all 0.2s;margin-top:10px;}
+  .btn-secondary:hover{border-color:var(--ink);background:var(--ink);color:white;}
+  .divider{display:flex;align-items:center;gap:12px;margin:16px 0;color:var(--muted);font-size:0.78rem;}
+  .divider::before,.divider::after{content:'';flex:1;height:1px;background:var(--border);}
+  .error-msg{background:rgba(230,57,70,0.08);border:1px solid rgba(230,57,70,0.2);color:var(--accent);font-size:0.8rem;padding:10px 14px;border-radius:8px;margin-bottom:14px;display:none;}
+  .error-msg.show{display:block;animation:slideIn 0.2s ease;}
+  .success-msg{background:rgba(5,150,105,0.08);border:1px solid rgba(5,150,105,0.2);color:var(--success);font-size:0.8rem;padding:10px 14px;border-radius:8px;margin-bottom:14px;display:none;}
+  .success-msg.show{display:block;animation:slideIn 0.2s ease;}
+  @media(max-width:768px){body{flex-direction:column;}.left-panel{padding:40px 30px;flex:none;}.hero-text h1{font-size:2.5rem;}.right-panel{width:100%;padding:40px 30px;}}
+</style>
+</head>
+<body>
+
+<div class="left-panel">
+  <div class="brand"><div class="brand-dot"></div><span class="brand-name">CivicPulse</span></div>
+  <div class="hero-text">
+    <h1>Your city.<br>Your <em>voice</em>.<br>Your fix.</h1>
+    <p>Report civic issues directly to local authorities. Track resolution. Make your neighbourhood better — one report at a time.</p>
+  </div>
+  <div class="stat-row">
+    <div class="stat"><span class="stat-num">2.4k</span><span class="stat-label">Issues Filed</span></div>
+    <div class="divider-vert"></div>
+    <div class="stat"><span class="stat-num">89%</span><span class="stat-label">Resolved</span></div>
+    <div class="divider-vert"></div>
+    <div class="stat"><span class="stat-num">3.1k</span><span class="stat-label">Citizens</span></div>
+  </div>
+</div>
+
+<div class="right-panel">
+
+  <div id="roleBox">
+    <h2>Welcome back</h2>
+    <p class="sub">Choose your role to continue</p>
+    <div class="role-selector">
+      <div class="role-card" id="roleUser" onclick="chooseRole('user')">
+        <div class="role-icon">🏘️</div>
+        <div class="role-title">Citizen</div>
+        <div class="role-desc">Submit & track issues</div>
+      </div>
+      <div class="role-card" id="roleAdmin" onclick="chooseRole('admin')">
+        <div class="role-icon">🛡️</div>
+        <div class="role-title">Authority</div>
+        <div class="role-desc">Manage & resolve issues</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="form-section" id="loginBox">
+    <button class="back-btn" onclick="goBack()">← Back</button>
+    <div class="role-tag" id="roleTagLogin">🏘️ Citizen</div>
+    <h2>Sign in</h2>
+    <p class="sub" style="margin-bottom:24px">Enter your credentials below</p>
+    <div class="error-msg" id="loginError"></div>
+    <div class="form-group">
+      <label class="form-label">Email Address</label>
+      <input class="form-input" type="email" id="loginEmail" placeholder="your@email.com">
+    </div>
+    <div class="form-group">
+      <label class="form-label">Password</label>
+      <input class="form-input" type="password" id="loginPassword" placeholder="Your password" onkeydown="if(event.key==='Enter')login()">
+    </div>
+    <button class="btn-primary" id="loginBtn" onclick="login()">Sign In →</button>
+    <div class="divider">or</div>
+    <button class="btn-secondary" onclick="showSignup()">Create Account</button>
+  </div>
+
+  <div class="form-section" id="signupBox">
+    <button class="back-btn" onclick="showLogin()">← Back to Sign In</button>
+    <div class="role-tag" id="roleTagSignup">🏘️ Citizen</div>
+    <h2>Create account</h2>
+    <p class="sub" style="margin-bottom:24px">Join CivicPulse and make a difference</p>
+    <div class="error-msg"   id="signupError"></div>
+    <div class="success-msg" id="signupSuccess">Account created! Redirecting…</div>
+    <div class="form-group">
+      <label class="form-label">Display Name</label>
+      <input class="form-input" type="text" id="signupUsername" placeholder="Your name">
+    </div>
+    <div class="form-group">
+      <label class="form-label">Email Address</label>
+      <input class="form-input" type="email" id="signupEmail" placeholder="your@email.com">
+    </div>
+    <div class="form-group">
+      <label class="form-label">Password</label>
+      <input class="form-input" type="password" id="signupPassword" placeholder="At least 6 characters">
+    </div>
+    <button class="btn-primary" id="signupBtn" onclick="signup()">Create Account →</button>
+  </div>
+
+</div>
+<script type="module">
+  import { initializeApp }   from 'https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js';
+  import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword } from 'https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js';
+  import { getFirestore, doc, setDoc, getDoc } from 'https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js';
+
+  const firebaseConfig = {
+  apiKey: "AIzaSyDeq8Q3WdUdg432TVByI5RVkCpTVKM_xxE",
+  authDomain: "civicpulse-52e47.firebaseapp.com",
+  projectId: "civicpulse-52e47",
+  storageBucket: "civicpulse-52e47.firebasestorage.app",
+  messagingSenderId: "554518759071",
+  appId: "1:554518759071:web:36c6d0d438259b7cfa04aa"
+};
+  const app  = initializeApp(firebaseConfig);
+  const auth = getAuth(app);
+  const db   = getFirestore(app);
+
+  window._fbSignup = async (username, email, password, role) => {
+    const cred = await createUserWithEmailAndPassword(auth, email, password);
+    await setDoc(doc(db, 'users', cred.user.uid), { username, email, role, createdAt: new Date().toISOString() });
+    return { uid: cred.user.uid, username, role };
+  };
+
+  window._fbLogin = async (email, password, expectedRole) => {
+    const cred = await signInWithEmailAndPassword(auth, email, password);
+    const snap = await getDoc(doc(db, 'users', cred.user.uid));
+    if (!snap.exists()) throw new Error('User profile not found.');
+    const data = snap.data();
+    if (data.role !== expectedRole) throw new Error('Wrong role selected for this account.');
+    return { uid: cred.user.uid, username: data.username, role: data.role };
+  };
+</script>
+
+<script>
+  let selectedRole = '';
+
+  function chooseRole(role) {
+    selectedRole = role;
+    const tag = role === 'user' ? '🏘️ Citizen' : '🛡️ Authority';
+    document.getElementById('roleTagLogin').textContent  = tag;
+    document.getElementById('roleTagSignup').textContent = tag;
+    document.getElementById('roleBox').style.display = 'none';
+    showLogin();
+  }
+
+  function showLogin()  { document.getElementById('loginBox').classList.add('active');  document.getElementById('signupBox').classList.remove('active'); }
+  function showSignup() { document.getElementById('signupBox').classList.add('active'); document.getElementById('loginBox').classList.remove('active'); }
+  function goBack()     { document.getElementById('loginBox').classList.remove('active'); document.getElementById('signupBox').classList.remove('active'); document.getElementById('roleBox').style.display='block'; selectedRole=''; }
+
+  function showErr(id, msg) { const e=document.getElementById(id); e.textContent=msg; e.classList.add('show'); }
+  function hideErr(id)      { document.getElementById(id).classList.remove('show'); }
+
+  async function login() {
+    const email = document.getElementById('loginEmail').value.trim();
+    const pass  = document.getElementById('loginPassword').value;
+    const btn   = document.getElementById('loginBtn');
+    hideErr('loginError');
+    if (!email || !pass) { showErr('loginError','Please fill in all fields.'); return; }
+    btn.disabled = true; btn.textContent = 'Signing in…';
+    try {
+      const user = await window._fbLogin(email, pass, selectedRole);
+      localStorage.setItem('currentUser', user.username);
+      localStorage.setItem('currentUID',  user.uid);
+      localStorage.setItem('currentRole', user.role);
+      window.location.href = user.role === 'user' ? 'user.html' : 'admin.html';
+    } catch(e) {
+      const msg = (e.message.includes('wrong-password')||e.message.includes('user-not-found')||e.message.includes('invalid-credential')) ? 'Invalid email or password.' : e.message;
+      showErr('loginError', msg);
+      btn.disabled = false; btn.textContent = 'Sign In →';
+    }
+  }
+
+  async function signup() {
+    const username = document.getElementById('signupUsername').value.trim();
+    const email    = document.getElementById('signupEmail').value.trim();
+    const pass     = document.getElementById('signupPassword').value;
+    const btn      = document.getElementById('signupBtn');
+    hideErr('signupError');
+    document.getElementById('signupSuccess').classList.remove('show');
+    if (!username||!email||!pass) { showErr('signupError','Please fill in all fields.'); return; }
+    if (pass.length < 6)          { showErr('signupError','Password must be at least 6 characters.'); return; }
+    btn.disabled = true; btn.textContent = 'Creating account…';
+    try {
+      const user = await window._fbSignup(username, email, pass, selectedRole);
+      localStorage.setItem('currentUser', user.username);
+      localStorage.setItem('currentUID',  user.uid);
+      localStorage.setItem('currentRole', user.role);
+      document.getElementById('signupSuccess').classList.add('show');
+      setTimeout(() => { window.location.href = user.role==='user' ? 'user.html' : 'admin.html'; }, 1200);
+    } catch(e) {
+      const msg = e.message.includes('email-already-in-use') ? 'This email is already registered. Try signing in.' : e.message;
+      showErr('signupError', msg);
+      btn.disabled = false; btn.textContent = 'Create Account →';
+    }
+  }
+</script>
+</body>
+</html>

@@ -1,0 +1,851 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CivicPulse — Admin</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ink: #0d1117;
+    --paper: #f5f2eb;
+    --accent: #e63946;
+    --accent2: #2563eb;
+    --muted: #6b7280;
+    --border: #d1cfc5;
+    --card: #ffffff;
+    --success: #059669;
+    --warning: #d97706;
+    --sidebar-w: 240px;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--paper);
+    color: var(--ink);
+    display: flex;
+    min-height: 100vh;
+  }
+
+  .sidebar {
+    width: var(--sidebar-w);
+    background: var(--ink);
+    display: flex;
+    flex-direction: column;
+    position: fixed;
+    top: 0; left: 0; bottom: 0;
+    z-index: 50;
+  }
+
+  .sidebar-brand {
+    padding: 22px 24px;
+    border-bottom: 1px solid rgba(255,255,255,0.08);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .brand-dot {
+    width: 10px; height: 10px;
+    background: var(--accent);
+    border-radius: 50%;
+    animation: pulse 2s ease-in-out infinite;
+    flex-shrink: 0;
+  }
+
+  @keyframes pulse {
+    0%, 100% { box-shadow: 0 0 0 0 rgba(230,57,70,0.5); }
+    50% { box-shadow: 0 0 0 6px rgba(230,57,70,0); }
+  }
+
+  .brand-name {
+    font-family: 'Syne', sans-serif;
+    font-weight: 800;
+    font-size: 1.1rem;
+    color: white;
+    letter-spacing: -0.4px;
+  }
+
+  .brand-badge {
+    font-size: 0.58rem;
+    background: var(--accent);
+    color: white;
+    padding: 2px 6px;
+    border-radius: 4px;
+    font-weight: 700;
+    font-family: 'Syne', sans-serif;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+  }
+
+  .sidebar-nav {
+    flex: 1;
+    padding: 16px 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  .nav-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 14px;
+    border-radius: 8px;
+    color: rgba(255,255,255,0.5);
+    font-size: 0.85rem;
+    cursor: pointer;
+    transition: all 0.2s;
+    border: none;
+    background: none;
+    font-family: 'DM Sans', sans-serif;
+    width: 100%;
+    text-align: left;
+  }
+
+  .nav-item:hover { background: rgba(255,255,255,0.06); color: rgba(255,255,255,0.8); }
+  .nav-item.active { background: rgba(230,57,70,0.15); color: white; }
+  .nav-item .nav-icon { font-size: 1rem; flex-shrink: 0; }
+
+  .nav-section-label {
+    font-size: 0.65rem;
+    color: rgba(255,255,255,0.2);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    padding: 16px 14px 6px;
+    font-family: 'Syne', sans-serif;
+  }
+
+  .sidebar-footer {
+    padding: 16px 12px;
+    border-top: 1px solid rgba(255,255,255,0.08);
+  }
+
+  .admin-info {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 12px;
+    border-radius: 8px;
+    background: rgba(255,255,255,0.04);
+    margin-bottom: 8px;
+  }
+
+  .admin-avatar {
+    width: 32px; height: 32px;
+    background: linear-gradient(135deg, var(--accent), #ff6b6b);
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'Syne', sans-serif;
+    font-size: 0.75rem;
+    font-weight: 700;
+    color: white;
+    flex-shrink: 0;
+  }
+
+  .admin-details { overflow: hidden; }
+  .admin-name { font-size: 0.82rem; color: white; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .admin-role { font-size: 0.68rem; color: rgba(255,255,255,0.35); }
+
+  .btn-logout {
+    width: 100%;
+    padding: 9px;
+    background: rgba(230,57,70,0.1);
+    border: 1px solid rgba(230,57,70,0.2);
+    color: rgba(230,57,70,0.8);
+    border-radius: 7px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.8rem;
+    cursor: pointer;
+    transition: all 0.2s;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+  }
+
+  .btn-logout:hover { background: var(--accent); color: white; border-color: var(--accent); }
+
+  .main {
+    margin-left: var(--sidebar-w);
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+  }
+
+  .topbar {
+    background: white;
+    border-bottom: 1.5px solid var(--border);
+    padding: 0 32px;
+    height: 60px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: sticky;
+    top: 0;
+    z-index: 40;
+  }
+
+  .topbar-title {
+    font-family: 'Syne', sans-serif;
+    font-weight: 700;
+    font-size: 1rem;
+    color: var(--ink);
+    letter-spacing: -0.3px;
+  }
+
+  .topbar-right { display: flex; align-items: center; gap: 12px; }
+
+  .search-bar {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: var(--paper);
+    border: 1.5px solid var(--border);
+    border-radius: 8px;
+    padding: 7px 12px;
+    font-size: 0.82rem;
+    color: var(--muted);
+    width: 220px;
+  }
+
+  .search-bar input {
+    border: none;
+    background: none;
+    outline: none;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.82rem;
+    color: var(--ink);
+    width: 100%;
+  }
+
+  .content { padding: 28px 32px; flex: 1; }
+
+  .stats-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 16px;
+    margin-bottom: 28px;
+  }
+
+  .stat-card {
+    background: var(--card);
+    border: 1.5px solid var(--border);
+    border-radius: 12px;
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    animation: fadeUp 0.4s ease both;
+  }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(12px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  .stat-card:nth-child(1) { animation-delay: 0.05s; }
+  .stat-card:nth-child(2) { animation-delay: 0.1s; }
+  .stat-card:nth-child(3) { animation-delay: 0.15s; }
+  .stat-card:nth-child(4) { animation-delay: 0.2s; }
+
+  .stat-card-top { display: flex; align-items: center; justify-content: space-between; }
+
+  .stat-card-icon {
+    width: 34px; height: 34px;
+    border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 0.95rem;
+  }
+
+  .stat-card-num {
+    font-family: 'Syne', sans-serif;
+    font-size: 2rem;
+    font-weight: 800;
+    letter-spacing: -1px;
+    line-height: 1;
+  }
+
+  .stat-card-label {
+    font-size: 0.75rem;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.4px;
+  }
+
+  .filters-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 20px;
+    flex-wrap: wrap;
+  }
+
+  .filter-btn {
+    padding: 7px 14px;
+    border-radius: 20px;
+    border: 1.5px solid var(--border);
+    background: white;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.78rem;
+    font-weight: 500;
+    cursor: pointer;
+    color: var(--muted);
+    transition: all 0.2s;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+  }
+
+  .filter-btn:hover { border-color: var(--ink); color: var(--ink); }
+  .filter-btn.active { background: var(--ink); border-color: var(--ink); color: white; }
+
+  .filter-count {
+    background: rgba(255,255,255,0.2);
+    padding: 1px 6px;
+    border-radius: 10px;
+    font-size: 0.68rem;
+    font-weight: 600;
+  }
+
+  .filter-btn:not(.active) .filter-count { background: var(--paper); color: var(--muted); }
+
+  .issues-section {
+    background: var(--card);
+    border: 1.5px solid var(--border);
+    border-radius: 14px;
+    overflow: hidden;
+    animation: fadeUp 0.4s ease both;
+    animation-delay: 0.25s;
+  }
+
+  .issues-section-header {
+    padding: 16px 24px;
+    border-bottom: 1.5px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .section-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 0.95rem;
+    font-weight: 700;
+    letter-spacing: -0.3px;
+  }
+
+  .issue-count-badge {
+    background: var(--paper);
+    border: 1px solid var(--border);
+    padding: 3px 10px;
+    border-radius: 20px;
+    font-size: 0.72rem;
+    font-weight: 600;
+    color: var(--muted);
+  }
+
+  .issue-card {
+    border-bottom: 1px solid var(--border);
+    padding: 20px 24px;
+    transition: background 0.15s;
+    animation: fadeUp 0.3s ease both;
+  }
+
+  .issue-card:last-child { border-bottom: none; }
+  .issue-card:hover { background: rgba(245,242,235,0.5); }
+
+  .issue-card-top {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 16px;
+    margin-bottom: 10px;
+  }
+
+  .issue-card-left { flex: 1; }
+
+  .issue-meta-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 6px;
+    flex-wrap: wrap;
+  }
+
+  .issue-id { font-size: 0.7rem; font-family: 'Syne', sans-serif; color: var(--muted); letter-spacing: 0.5px; }
+
+  .issue-category {
+    font-family: 'Syne', sans-serif;
+    font-size: 0.88rem;
+    font-weight: 700;
+    color: var(--ink);
+    letter-spacing: -0.2px;
+  }
+
+  .issue-description {
+    font-size: 0.83rem;
+    color: var(--muted);
+    line-height: 1.5;
+    margin-bottom: 10px;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
+  .issue-info-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px;
+    font-size: 0.76rem;
+    color: var(--muted);
+  }
+
+  .info-chip { display: flex; align-items: center; gap: 4px; }
+
+  .status-badge {
+    font-size: 0.68rem;
+    font-weight: 700;
+    padding: 4px 10px;
+    border-radius: 20px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    white-space: nowrap;
+    font-family: 'Syne', sans-serif;
+  }
+
+  .badge-pending  { background: rgba(217,119,6,0.12);  color: var(--warning); }
+  .badge-noted    { background: rgba(37,99,235,0.12);  color: var(--accent2); }
+  .badge-progress { background: rgba(37,99,235,0.12);  color: var(--accent2); }
+  .badge-resolved { background: rgba(5,150,105,0.12);  color: var(--success); }
+  .badge-rejected { background: rgba(230,57,70,0.12);  color: var(--accent); }
+
+  .sev-badge {
+    font-size: 0.65rem;
+    font-weight: 600;
+    padding: 3px 8px;
+    border-radius: 4px;
+    font-family: 'Syne', sans-serif;
+    text-transform: uppercase;
+  }
+
+  .sev-low    { background: rgba(5,150,105,0.1);  color: var(--success); }
+  .sev-medium { background: rgba(217,119,6,0.1);  color: var(--warning); }
+  .sev-high   { background: rgba(230,57,70,0.1);  color: var(--accent);  }
+
+  .respond-area {
+    background: var(--paper);
+    border-radius: 10px;
+    padding: 16px;
+    margin-top: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .respond-row { display: flex; gap: 10px; align-items: flex-start; }
+
+  .respond-input {
+    flex: 1;
+    padding: 9px 12px;
+    border: 1.5px solid var(--border);
+    border-radius: 7px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.83rem;
+    outline: none;
+    transition: border-color 0.2s;
+    background: white;
+  }
+
+  .respond-input:focus { border-color: var(--accent2); }
+
+  .status-select {
+    padding: 9px 12px;
+    border: 1.5px solid var(--border);
+    border-radius: 7px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.83rem;
+    outline: none;
+    background: white;
+    cursor: pointer;
+    color: var(--ink);
+    appearance: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='7' viewBox='0 0 10 7'%3E%3Cpath fill='%236b7280' d='M1 1l4 4 4-4'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 10px center;
+    padding-right: 28px;
+    min-width: 140px;
+  }
+
+  .btn-send {
+    padding: 9px 18px;
+    background: var(--ink);
+    color: white;
+    border: none;
+    border-radius: 7px;
+    font-family: 'Syne', sans-serif;
+    font-size: 0.8rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.2s;
+    white-space: nowrap;
+  }
+
+  .btn-send:hover { background: var(--accent2); }
+  .btn-send:disabled { background: #9ca3af; cursor: not-allowed; }
+
+  .prev-message {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    background: rgba(37,99,235,0.05);
+    border-left: 3px solid var(--accent2);
+    padding: 8px 12px;
+    border-radius: 0 7px 7px 0;
+    font-size: 0.78rem;
+    color: var(--ink);
+  }
+
+  .empty-state { text-align: center; padding: 60px 20px; color: var(--muted); }
+  .empty-icon { font-size: 3rem; margin-bottom: 12px; }
+  .empty-state h3 { font-family: 'Syne', sans-serif; font-size: 1.1rem; color: var(--ink); margin-bottom: 8px; }
+  .empty-state p  { font-size: 0.85rem; }
+
+  .toast {
+    position: fixed;
+    bottom: 24px; right: 24px;
+    background: var(--ink);
+    color: white;
+    padding: 12px 18px;
+    border-radius: 9px;
+    font-size: 0.85rem;
+    display: flex; align-items: center; gap: 8px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+    transform: translateY(60px);
+    opacity: 0;
+    transition: all 0.3s cubic-bezier(0.34,1.56,0.64,1);
+    z-index: 999;
+    border-left: 4px solid var(--success);
+  }
+
+  .toast.show { transform: translateY(0); opacity: 1; }
+
+  @media (max-width: 900px) {
+    .sidebar { display: none; }
+    .main { margin-left: 0; }
+    .stats-grid { grid-template-columns: repeat(2, 1fr); }
+  }
+</style>
+</head>
+<body>
+
+<aside class="sidebar">
+  <div class="sidebar-brand">
+    <div class="brand-dot"></div>
+    <span class="brand-name">CivicPulse</span>
+    <span class="brand-badge">Admin</span>
+  </div>
+
+  <nav class="sidebar-nav">
+    <span class="nav-section-label">Overview</span>
+    <button class="nav-item active" onclick="setView('all')">
+      <span class="nav-icon">📋</span> All Issues
+    </button>
+    <button class="nav-item" onclick="setView('pending')">
+      <span class="nav-icon">⏳</span> Pending
+    </button>
+    <button class="nav-item" onclick="setView('progress')">
+      <span class="nav-icon">🔄</span> In Progress
+    </button>
+    <button class="nav-item" onclick="setView('resolved')">
+      <span class="nav-icon">✅</span> Resolved
+    </button>
+
+    <span class="nav-section-label">Actions</span>
+    <button class="nav-item" onclick="exportCSV()">
+      <span class="nav-icon">⬇️</span> Export CSV
+    </button>
+  </nav>
+
+  <div class="sidebar-footer">
+    <div class="admin-info">
+      <div class="admin-avatar" id="adminAvatar">A</div>
+      <div class="admin-details">
+        <div class="admin-name" id="adminName">Admin</div>
+        <div class="admin-role">Authority</div>
+      </div>
+    </div>
+    <button class="btn-logout" onclick="logout()">⬅ Sign Out</button>
+  </div>
+</aside>
+
+<div class="main">
+  <div class="topbar">
+    <span class="topbar-title" id="topbarTitle">All Issues</span>
+    <div class="topbar-right">
+      <div class="search-bar">
+        <span>🔍</span>
+        <input type="text" id="searchInput" placeholder="Search issues…" oninput="renderIssues()">
+      </div>
+    </div>
+  </div>
+
+  <div class="content">
+    <div class="stats-grid" id="statsGrid"></div>
+    <div class="filters-row" id="filtersRow"></div>
+    <div class="issues-section">
+      <div class="issues-section-header">
+        <span class="section-title">Issue Reports</span>
+        <span class="issue-count-badge" id="issueCountBadge">0 issues</span>
+      </div>
+      <div id="issueBox"></div>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast">
+  <span>✅</span><span id="toastMsg">Done!</span>
+</div>
+
+<script>
+  let currentFilter = 'all';
+  let allIssues = [];
+
+  function toast(msg, isError = false) {
+    const t = document.getElementById('toast');
+    document.getElementById('toastMsg').textContent = msg;
+    t.style.borderLeftColor = isError ? 'var(--accent)' : 'var(--success)';
+    t.classList.add('show');
+    setTimeout(() => t.classList.remove('show'), 2800);
+  }
+
+  function setView(filter) {
+    currentFilter = filter;
+    document.querySelectorAll('.nav-item').forEach((btn, i) => {
+      btn.classList.toggle('active', i === ['all','pending','progress','resolved'].indexOf(filter));
+    });
+    const titles = { all: 'All Issues', pending: 'Pending Issues', progress: 'In Progress', resolved: 'Resolved Issues' };
+    document.getElementById('topbarTitle').textContent = titles[filter] || 'All Issues';
+    renderIssues();
+  }
+
+  function getStatusClass(status) {
+    const map = { 'Pending': 'badge-pending', 'Noted by Admin': 'badge-noted', 'In Progress': 'badge-progress', 'Resolved': 'badge-resolved', 'Rejected': 'badge-rejected' };
+    return map[status] || 'badge-pending';
+  }
+
+  function getSevClass(sev) {
+    if (!sev) return '';
+    return 'sev-' + sev.toLowerCase();
+  }
+
+  function renderStats() {
+    const total    = allIssues.length;
+    const pending  = allIssues.filter(i => i.status === 'Pending').length;
+    const progress = allIssues.filter(i => i.status === 'In Progress' || i.status === 'Noted by Admin').length;
+    const resolved = allIssues.filter(i => i.status === 'Resolved').length;
+
+    document.getElementById('statsGrid').innerHTML = `
+      <div class="stat-card">
+        <div class="stat-card-top"><div class="stat-card-icon" style="background:rgba(13,17,23,0.07);">📋</div></div>
+        <div class="stat-card-num">${total}</div>
+        <div class="stat-card-label">Total Reports</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-card-top"><div class="stat-card-icon" style="background:rgba(217,119,6,0.1);">⏳</div></div>
+        <div class="stat-card-num" style="color:var(--warning)">${pending}</div>
+        <div class="stat-card-label">Pending</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-card-top"><div class="stat-card-icon" style="background:rgba(37,99,235,0.1);">🔄</div></div>
+        <div class="stat-card-num" style="color:var(--accent2)">${progress}</div>
+        <div class="stat-card-label">In Progress</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-card-top"><div class="stat-card-icon" style="background:rgba(5,150,105,0.1);">✅</div></div>
+        <div class="stat-card-num" style="color:var(--success)">${resolved}</div>
+        <div class="stat-card-label">Resolved</div>
+      </div>
+    `;
+  }
+
+  function renderFilters() {
+    const categories = [...new Set(allIssues.map(i => i.issueType).filter(Boolean))];
+    const counts = {};
+    categories.forEach(c => counts[c] = allIssues.filter(i => i.issueType === c).length);
+
+    document.getElementById('filtersRow').innerHTML = `
+      <button class="filter-btn ${currentFilter==='all'?'active':''}" onclick="currentFilter='all';renderIssues()">
+        All <span class="filter-count">${allIssues.length}</span>
+      </button>
+      ${categories.slice(0,6).map(c => `
+        <button class="filter-btn ${currentFilter===c?'active':''}" onclick="currentFilter='${c}';renderIssues()">
+          ${c} <span class="filter-count">${counts[c]}</span>
+        </button>
+      `).join('')}
+    `;
+  }
+
+  function renderIssues() {
+    const query = (document.getElementById('searchInput')?.value || '').toLowerCase();
+    const viewMap = { pending: ['Pending'], progress: ['In Progress','Noted by Admin'], resolved: ['Resolved'] };
+
+    let filtered = allIssues.filter(issue => {
+      if (currentFilter === 'all') return true;
+      if (viewMap[currentFilter]) return viewMap[currentFilter].includes(issue.status);
+      return issue.issueType === currentFilter;
+    }).filter(issue => {
+      if (!query) return true;
+      return (issue.name||'').toLowerCase().includes(query) ||
+             (issue.issueType||'').toLowerCase().includes(query) ||
+             (issue.description||'').toLowerCase().includes(query) ||
+             (issue.street||'').toLowerCase().includes(query);
+    });
+
+    document.getElementById('issueCountBadge').textContent = `${filtered.length} issue${filtered.length!==1?'s':''}`;
+
+    if (!filtered.length) {
+      document.getElementById('issueBox').innerHTML = `
+        <div class="empty-state">
+          <div class="empty-icon">📭</div>
+          <h3>No issues found</h3>
+          <p>No reports match your current filter or search.</p>
+        </div>`;
+      return;
+    }
+
+    document.getElementById('issueBox').innerHTML = filtered.map(issue => {
+      const realIdx = allIssues.indexOf(issue);
+      return `
+      <div class="issue-card">
+        <div class="issue-card-top">
+          <div class="issue-card-left">
+            <div class="issue-meta-row">
+              <span class="issue-id">#${String(realIdx+1).padStart(4,'0')}</span>
+              <span class="status-badge ${getStatusClass(issue.status)}">${issue.status}</span>
+              ${issue.severity ? `<span class="sev-badge ${getSevClass(issue.severity)}">${issue.severity}</span>` : ''}
+              ${issue.aiVerified ? `<span class="sev-badge" style="background:rgba(8,145,178,0.1);color:#0891b2;">🤖 AI: ${issue.aiVerified}</span>` : ''}
+            </div>
+            <div class="issue-category">${issue.issueType || 'Unknown Category'}</div>
+          </div>
+        </div>
+
+        <p class="issue-description">${issue.description || 'No description provided.'}</p>
+
+        <div class="issue-info-row">
+          <span class="info-chip">👤 ${issue.name || issue.user}</span>
+          <span class="info-chip">📍 ${issue.street || '—'}, ${issue.pincode || ''}</span>
+          ${issue.days ? `<span class="info-chip">📅 ${issue.days} day${issue.days>1?'s':''} suffering</span>` : ''}
+          ${issue.submittedAt ? `<span class="info-chip">🗓 ${issue.submittedAt}</span>` : ''}
+        </div>
+
+        <div class="respond-area">
+          ${issue.images && issue.images.length ? `
+            <div style="margin-bottom:8px;">
+              <div style="font-size:0.72rem;color:var(--muted);text-transform:uppercase;letter-spacing:0.4px;font-weight:500;margin-bottom:8px;">📷 Attached Photos (${issue.images.length})</div>
+              <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                ${issue.images.map(src => `
+                  <a href="${src}" target="_blank" style="display:block;border-radius:8px;overflow:hidden;border:1.5px solid var(--border);flex-shrink:0;">
+                    <img src="${src}" style="width:80px;height:80px;object-fit:cover;display:block;">
+                  </a>
+                `).join('')}
+              </div>
+            </div>` : ''}
+          ${issue.adminMessage ? `<div class="prev-message">💬 <span><b>Previous:</b> ${issue.adminMessage}</span></div>` : ''}
+          <div class="respond-row">
+            <input class="respond-input" type="text" id="msg${realIdx}" placeholder="Write a message to the citizen…" value="${issue.adminMessage || ''}">
+            <select class="status-select" id="status${realIdx}">
+              <option value="Pending"        ${issue.status==='Pending'?'selected':''}>⏳ Pending</option>
+              <option value="Noted by Admin" ${issue.status==='Noted by Admin'?'selected':''}>👁 Noted</option>
+              <option value="In Progress"    ${issue.status==='In Progress'?'selected':''}>🔄 In Progress</option>
+              <option value="Resolved"       ${issue.status==='Resolved'?'selected':''}>✅ Resolved</option>
+              <option value="Rejected"       ${issue.status==='Rejected'?'selected':''}>❌ Rejected</option>
+            </select>
+            <button class="btn-send" id="sendBtn${realIdx}" onclick="sendMessage(${realIdx})">Send →</button>
+          </div>
+        </div>
+      </div>`;
+    }).join('');
+  }
+
+  // ── SEND MESSAGE → API ──
+  async function sendMessage(index) {
+    const msg    = document.getElementById('msg' + index).value.trim();
+    const status = document.getElementById('status' + index).value;
+    const btn    = document.getElementById('sendBtn' + index);
+
+    if (!msg) { toast('Please write a message first.', true); return; }
+
+    btn.disabled = true;
+    btn.textContent = 'Sending…';
+
+    try {
+      const issueId = allIssues[index].id;
+      const res = await fetch(`/api/issues/${issueId}`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ adminMessage: msg, status })
+      });
+      const data = await res.json();
+      if (!data.success) throw new Error('Failed');
+
+      toast('Response sent to citizen ✓');
+      loadAll();
+    } catch (e) {
+      toast('❌ Failed to send. Please try again.', true);
+      btn.disabled = false;
+      btn.textContent = 'Send →';
+    }
+  }
+
+  function exportCSV() {
+    if (!allIssues.length) { toast('No issues to export.'); return; }
+    const headers = ['#','User','Name','Category','Street','Pincode','Days','Severity','Status','Description','Admin Message','Date'];
+    const rows = allIssues.map((i,idx) => [
+      idx+1, i.user, i.name||'', i.issueType||'', i.street||'', i.pincode||'',
+      i.days||'', i.severity||'', i.status, `"${(i.description||'').replace(/"/g,'""')}"`,
+      `"${(i.adminMessage||'').replace(/"/g,'""')}"`, i.submittedAt||''
+    ]);
+    const csv = [headers, ...rows].map(r => r.join(',')).join('\n');
+    const blob = new Blob([csv], { type: 'text/csv' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'civicpulse_issues.csv';
+    a.click();
+    toast('CSV exported!');
+  }
+
+  // ── LOAD ALL ISSUES FROM API ──
+  async function loadAll() {
+    try {
+      const res = await fetch('/api/issues');
+      allIssues = await res.json();
+      renderStats();
+      renderFilters();
+      renderIssues();
+    } catch (e) {
+      console.error('Failed to load issues:', e);
+      toast('❌ Failed to load issues.', true);
+    }
+  }
+
+  function logout() {
+    sessionStorage.removeItem('currentUser');
+    window.location.href = 'index.html';
+  }
+
+  window.onload = function() {
+    const user = sessionStorage.getItem('currentUser') || localStorage.getItem('currentUser') || 'Admin';
+    document.getElementById('adminName').textContent = user;
+    document.getElementById('adminAvatar').textContent = user.charAt(0).toUpperCase();
+    loadAll();
+    // Auto-refresh every 30 seconds
+    setInterval(loadAll, 30000);
+  };
+</script>
+</body>
+</html>
